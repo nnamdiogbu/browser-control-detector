@@ -22,7 +22,7 @@ import {
   Keyboard,
   ArrowDownUp,
   Braces,
-  Bot,
+  SquareCheck,
 } from 'lucide'
 import { Detector, createMonitor, families } from './detector.js'
 import { playground } from './playground.js'
@@ -32,7 +32,7 @@ const $ = (id) => document.getElementById(id)
 const icons = [
   'globe',
   'code-xml',
-  'bot',
+  'square-check',
   'mouse-pointer-2',
   'mouse',
   'keyboard',
@@ -42,7 +42,7 @@ const icons = [
 $('checks').innerHTML = Object.entries(families)
   .map(
     ([key, [label, info]], i) =>
-      `<details id="${key}Check"><summary><i data-lucide="${icons[i]}"></i>${label}<span class="badge"></span><i data-lucide="chevron-down"></i></summary><p>${info}</p><p></p></details>`,
+      `<details id="${key}Check"><summary><i data-lucide="${icons[i]}"></i>${label}<span class="badge"></span><i data-lucide="chevron-down"></i></summary>${info ? `<p>${info}</p>` : ''}<p></p></details>`,
   )
   .join('')
 createIcons({
@@ -68,7 +68,7 @@ createIcons({
     Keyboard,
     ArrowDownUp,
     Braces,
-    Bot,
+    SquareCheck,
   },
 })
 let detector, monitor, started, seen, previousScore
@@ -99,8 +99,8 @@ function checks(active) {
     if (key === 'report') {
       reason =
         detector.lastReport === null
-          ? 'No self-report received this session.'
-          : `Last self-report at ${elapsed(detector.lastReport - started)}. ${pastReport ? 'It no longer contributes to the score.' : hit.reason}`
+          ? 'Unchecked so far this session.'
+          : `Last checked at ${elapsed(detector.lastReport - started)}.`
     }
     if (flag) flags++
     if (badge.textContent !== status) {

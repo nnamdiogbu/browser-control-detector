@@ -12,11 +12,11 @@ Trace estimates whether recent interactions in one browser tab look human or aut
 
 The playground reset clears the controls. **Reset session** also forgets prior evidence, chart samples and transitions. Reloading starts a new session.
 
-## Optional bot self-report
+## Hidden checkbox
 
-The first control in the page is a visually hidden checkbox named `bot-report`. Its label invites bots to identify themselves. The field is outside the normal tab sequence and available to DOM and accessibility clients. A cooperating agent can check it. Simply inspecting the DOM, reading the page or leaving the field unchecked produces no report.
+The first control in the page is a visually hidden checkbox named `bot-report`. Its accessible label invites bots and AI agents to identify themselves. The field is outside the normal tab sequence and available to DOM and accessibility clients. A cooperating agent can check it. Simply inspecting the DOM, reading the page or leaving the field unchecked produces no report.
 
-Expand **Detection checks → Bot self-report** to see the last declaration time. Each transition from unchecked to checked contributes one observation with weight +1.8, even if multiple DOM events fire. The declaration is strong enough to start a score alone and fades like other observations. Leaving the box checked does not keep raising the score. Reset session clears it.
+Expand **Detection checks → Hidden checkbox** to see the last declaration time. Each transition from unchecked to checked contributes one observation with weight +1.8, even if multiple DOM events fire. The declaration is strong enough to start a score alone and fades like other observations. Leaving the box checked does not keep raising the score. Reset session clears it.
 
 For a local test, run `document.getElementById('bot-report').click()` once in the browser console on a fresh session. A report is voluntary and can be made by anyone. An agent can ignore the field or never see it. This cannot measure silent reads.
 

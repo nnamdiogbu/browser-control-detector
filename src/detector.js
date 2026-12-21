@@ -5,10 +5,7 @@ export const families = {
     'JavaScript environment',
     'Checks for automation bindings and changes to the WebDriver property.',
   ],
-  report: [
-    'Bot self-report',
-    'An optional, visually hidden checkbox lets bots identify themselves. A report is unverified and fades over time. Silence adds no evidence.',
-  ],
+  report: ['Hidden checkbox'],
   pointer: [
     'Pointer movement',
     'Compares path curvature, velocity and sudden jumps across the page.',
@@ -115,7 +112,7 @@ export function createMonitor(detector, root = document) {
   let reported = false
   function checkReport(time) {
     if (report.checked && !reported) {
-      detector.record(time, 'report', 1.8, 'The optional bot self-report box was checked.')
+      detector.record(time, 'report', 1.8, 'The hidden checkbox was checked.')
     }
     reported = report.checked
   }

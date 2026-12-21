@@ -28,7 +28,9 @@
   background: white;
   padding: 12px;
 }
+.bot-report span,
 .bot-report:not(:focus-within) {
+  position: absolute;
   width: 1px;
   height: 1px;
   padding: 0;
