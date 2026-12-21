@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#121c32" />
+    <link rel="icon" href="./trace.svg" />
+    <title>Trace · Browser control detector</title>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand"><img src="./trace.svg" alt="" />Trace</div>
+        <span class="tagline">Browser control detector</span>
+        <div class="live"><i></i>Monitoring</div>
+        <span class="clock"><i data-lucide="clock-3"></i><span id="duration">00:00:00</span></span>
+        <button id="reset" aria-label="Reset session">
+          <i data-lucide="rotate-ccw"></i><span>Reset session</span>
+        </button>
+        <button id="help" title="How it works" aria-label="How it works">
+          <i data-lucide="circle-help"></i>
+        </button>
+      </div>
+    </header>
+    <div class="mobileStatus"><b id="mobileState"></b><span id="mobileScore"></span></div>
+    <main class="wrap">
+      <section class="card detection">
+        <div class="title">
+          <h1><i data-lucide="activity"></i>Live detection</h1>
+          <span class="counter"><i data-lucide="radio"></i><span id="events">0 events</span></span>
+        </div>
+        <div class="hero">
+          <div class="meter">
+            <svg viewBox="0 0 240 130" id="dial" aria-hidden="true"></svg>
+            <div class="readout">
+              <strong id="score">—</strong><span>%</span><small>Automation</small>
+            </div>
+            <div class="scale"><span>Human</span><span>Automated</span></div>
+          </div>
+          <div class="verdict">
+            <div class="eyebrow">Current control</div>
+            <h2 id="state" aria-live="polite">Uncertain</h2>
+            <p id="reason">
+              Waiting for more interaction data. Try the playground to generate signals.
+            </p>
+          </div>
+        </div>
+        <div class="timeline">
+          <div class="row">
+            <h3>Automation over time</h3>
+            <div class="segments" aria-label="Chart window">
+              <button aria-pressed="true" data-range="60">1m</button
+              ><button aria-pressed="false" data-range="300">5m</button
+              ><button aria-pressed="false" data-range="900">15m</button>
+            </div>
+          </div>
+          <div class="plot" id="plot">
+            <div id="ticks"></div>
+            <svg id="chart" role="img" aria-label="Automation score history"></svg>
+            <span id="empty">Waiting for enough evidence</span>
+            <div id="labels"></div>
+            <output id="tip" hidden></output>
+          </div>
+        </div>
+      </section>
+      <section class="card playground">
+        <div class="title">
+          <h2><i data-lucide="gamepad-2"></i>Interaction playground</h2>
+          <button class="icon" id="clear" title="Reset playground" aria-label="Reset playground">
+            <i data-lucide="rotate-ccw"></i>
+          </button>
+        </div>
+        <div class="playbody">
+          <div id="arena">
+            <svg
+              class="route"
+              viewBox="0 0 150 54"
+              fill="none"
+              stroke="#859ff4"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M4 37C50 62 74 -14 141 25" stroke-dasharray="5 7" />
+              <path d="m136 14 7 12-13 2" stroke-linejoin="round" />
+            </svg>
+            <div id="target"><i data-lucide="plus"></i></div>
+            <button type="button" id="bot" aria-label="Drag robot to target or press to move">
+              <img draggable="false" src="./bot.svg" alt="" />
+            </button>
+            <span id="startLabel">Drag me</span
+            ><span id="endLabel" aria-live="polite">Drop here</span>
+          </div>
+          <div class="clickrow">
+            <button id="click"><i data-lucide="mouse-pointer-click"></i>Click me</button>
+            <div class="count"><b id="clickCount">0</b><span id="unit">clicks</span></div>
+          </div>
+          <label for="typing">Typing area</label>
+          <div class="field">
+            <input
+              id="typing"
+              type="text"
+              data-watch
+              maxlength="120"
+              placeholder="Type something here…"
+              autocomplete="off"
+            />
+            <span id="length">0 / 120</span>
+          </div>
+          <label for="color">Dropdown</label>
+          <div class="field select">
+            <select id="color" data-watch required>
+              <option value="">Select a color</option>
+              <option>Blue</option>
+              <option>Green</option>
+              <option>Orange</option>
+              <option>Purple</option>
+              <option>Red</option></select
+            ><i data-lucide="chevron-down"></i>
+          </div>
+          <div class="row scrollhead">
+            <label for="places">Scroll area</label><span id="progress">0%</span>
+          </div>
+          <div id="places" tabindex="0" role="group" aria-label="Scrollable destinations"></div>
+        </div>
+      </section>
+      <section class="card signals">
+        <div class="title">
+          <h2><i data-lucide="scan-line"></i>Detection checks</h2>
+          <span id="flags">0 flagged</span>
+        </div>
+        <div id="checks"></div>
+      </section>
+      <section class="card switches">
+        <div class="title">
+          <h2><i data-lucide="arrow-left-right"></i>Control changes</h2>
+          <span id="changes">0</span>
+        </div>
+        <div id="history"></div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span><i data-lucide="lock-keyhole"></i>Analysis runs locally in this tab.</span
+      ><button id="about">How detection works <i data-lucide="info"></i></button>
+    </footer>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="title">
+        <h2 id="guideTitle">How detection works</h2>
+        <button class="icon" aria-label="Close" id="close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="copy">
+        <p>
+          Interact normally, let an agent use this same tab, then take over again. Trace checks the
+          browser every two seconds and evaluates input throughout the page.
+        </p>
+        <h3>Reading the score</h3>
+        <p>
+          The percentage is a heuristic estimate of automation, not a calibrated probability. Two or
+          more recent observations with enough combined weight are needed. Signals fade as new ones
+          arrive and expire after 24 seconds. Gaps in the chart mean there was too little evidence.
+        </p>
+        <p>
+          Scores at or below 25% suggest human input. Scores of 75% or more with supporting behavior
+          suggest automation. Changes between those states are logged as possible handoffs. Expand
+          any check to see its evidence.
+        </p>
+        <h3>What can be missed?</h3>
+        <p>
+          An agent using native input can look human. Browser tools, accessibility features,
+          trackpads and autofill can also cause false positives. Trace cannot establish identity or
+          detect a silent takeover.
+        </p>
+        <h3>Privacy</h3>
+        <p>
+          No interaction data leaves this tab. The detector uses timing and input characteristics
+          without keeping a copy of your text. Reset session clears the history and playground.
+        </p>
+      </div>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
