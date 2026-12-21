@@ -22,6 +22,7 @@ import {
   Keyboard,
   ArrowDownUp,
   Braces,
+  Bot,
 } from 'lucide'
 import { Detector, createMonitor, families } from './detector.js'
 import { playground } from './playground.js'
@@ -31,6 +32,7 @@ const $ = (id) => document.getElementById(id)
 const icons = [
   'globe',
   'code-xml',
+  'bot',
   'mouse-pointer-2',
   'mouse',
   'keyboard',
@@ -66,6 +68,7 @@ createIcons({
     Keyboard,
     ArrowDownUp,
     Braces,
+    Bot,
   },
 })
 let detector, monitor, started, seen, previousScore
@@ -80,10 +83,25 @@ function checks(active) {
     const hit = env ? detector.environment[key] : active[key]
     const flag = hit && (env || hit.weight > 0)
     const kind = flag ? 'auto' : hit || env ? 'human' : ''
-    const status = flag ? 'Flagged' : env ? 'Clear' : hit ? 'Human-like' : 'Waiting'
-    const reason = env
+    const pastReport = key === 'report' && !hit && detector.lastReport !== null
+    const status = pastReport
+      ? 'Expired'
+      : flag
+        ? 'Flagged'
+        : env
+          ? 'Clear'
+          : hit
+            ? 'Human-like'
+            : 'Waiting'
+    let reason = env
       ? hit || 'No matching indicators found.'
       : hit?.reason || 'No recent qualifying activity.'
+    if (key === 'report') {
+      reason =
+        detector.lastReport === null
+          ? 'No self-report received this session.'
+          : `Last self-report at ${elapsed(detector.lastReport - started)}. ${pastReport ? 'It no longer contributes to the score.' : hit.reason}`
+    }
     if (flag) flags++
     if (badge.textContent !== status) {
       badge.textContent = status
@@ -141,6 +159,7 @@ function tick() {
 }
 
 function reset() {
+  if (monitor) $('bot-report').checked = false
   monitor?.stop()
   play.clear()
   detector = new Detector()

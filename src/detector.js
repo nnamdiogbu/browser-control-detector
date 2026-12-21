@@ -5,6 +5,10 @@ export const families = {
     'JavaScript environment',
     'Checks for automation bindings and changes to the WebDriver property.',
   ],
+  report: [
+    'Bot self-report',
+    'An optional, visually hidden checkbox lets bots identify themselves. A report is unverified and fades over time. Silence adds no evidence.',
+  ],
   pointer: [
     'Pointer movement',
     'Compares path curvature, velocity and sudden jumps across the page.',
@@ -45,9 +49,11 @@ export class Detector {
     this.previous = null
     this.switches = []
     this.totalSwitches = 0
+    this.lastReport = null
   }
 
   record(time, family, weight, reason) {
+    if (family === 'report') this.lastReport = time
     this.observations.push({ time, family, weight, reason })
     if (this.observations.length > 80) this.observations.shift()
   }
@@ -70,8 +76,9 @@ export class Detector {
     const strength = weights.reduce((a, b) => a + Math.abs(b), 0)
     // Environment is context, never enough by itself to identify the current operator.
     const context = (this.environment.browser ? 0.48 : 0) + (this.environment.runtime ? 0.22 : 0)
-    const score =
-      count >= 2 && strength >= 0.85 ? Math.round(100 / (1 + Math.exp(-behavior - context))) : null
+    // A voluntary declaration is one observation, even when it starts a score by itself.
+    const sufficient = (count >= 2 || active.report) && strength >= 0.85
+    const score = sufficient ? Math.round(100 / (1 + Math.exp(-behavior - context))) : null
     let state = 'Uncertain'
     if (score !== null && score >= 75 && behavior >= 1) state = 'Likely automated'
     if (score !== null && score <= 25) state = 'Likely human'
@@ -104,6 +111,14 @@ const variation = (values) => {
 
 export function createMonitor(detector, root = document) {
   const controller = new AbortController()
+  const report = root.querySelector('#bot-report')
+  let reported = false
+  function checkReport(time) {
+    if (report.checked && !reported) {
+      detector.record(time, 'report', 1.8, 'The optional bot self-report box was checked.')
+    }
+    reported = report.checked
+  }
   const fields = [...root.querySelectorAll('[data-watch]')]
   const size = (field) => (field.tagName === 'SELECT' ? field.selectedIndex : field.value.length)
   const sizes = new Map(fields.map((field) => [field, size(field)]))
@@ -123,6 +138,11 @@ export function createMonitor(detector, root = document) {
     const t = performance.now()
     const { type, pointerType, clientX: x, clientY: y, target } = event
     events++
+    // A single declaration can produce click, input and change events. Count it just once.
+    if (target === report || target === report.parentElement) {
+      if (type === 'input' || type === 'change') checkReport(t)
+      return
+    }
     if (!event.isTrusted) {
       if (!before(t, lastUntrusted, 160)) {
         add(t, 'dom', 1.35, `Script-dispatched ${type} event (isTrusted was false).`)
@@ -335,6 +355,7 @@ export function createMonitor(detector, root = document) {
       for (const f of fields) sizes.set(f, size(f))
     },
     checkFields(time) {
+      checkReport(time)
       for (const f of fields) {
         if (sizes.get(f) === size(f)) continue
         sizes.set(f, size(f))

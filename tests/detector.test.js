@@ -51,3 +51,15 @@ test('switch rationale agrees with the verdict even after contradictory activity
   assert.equal(result.state, 'Likely automated')
   assert.equal(result.reason, 'Script event')
 })
+
+test('a voluntary report can start a score but cannot lock the verdict', () => {
+  const detector = new Detector()
+  detector.record(0, 'report', 1.8, 'Declared automation')
+  const initial = detector.read(0)
+  assert.equal(initial.count, 1)
+  assert.equal(initial.state, 'Likely automated')
+  for (let i = 1; i <= 6; i++) detector.record(i * 500, 'pointer', -0.78, 'Curved path')
+  assert.equal(detector.read(3000).state, 'Likely human')
+  assert.equal(detector.read(25000).score, null)
+  assert.equal(detector.totalSwitches, 1)
+})

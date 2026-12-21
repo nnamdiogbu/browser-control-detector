@@ -2,7 +2,7 @@
 
 [Open the live playground](https://ahmedlawal.github.io/browser-control-detector/)
 
-Trace estimates whether recent interactions in one browser tab look human or automated. The dashboard tracks changes during the session, including when an agent takes over a browser a person opened. It runs passively without prompts or challenges.
+Trace estimates whether recent interactions in one browser tab look human or automated. The dashboard tracks changes during the session, including when an agent takes over a browser a person opened. It runs passively without requiring a challenge.
 
 ## Try a handoff
 
@@ -12,6 +12,14 @@ Trace estimates whether recent interactions in one browser tab look human or aut
 
 The playground reset clears the controls. **Reset session** also forgets prior evidence, chart samples and transitions. Reloading starts a new session.
 
+## Optional bot self-report
+
+The first control in the page is a visually hidden checkbox named `bot-report`. Its label invites bots to identify themselves. The field is outside the normal tab sequence and available to DOM and accessibility clients. A cooperating agent can check it. Simply inspecting the DOM, reading the page or leaving the field unchecked produces no report.
+
+Expand **Detection checks → Bot self-report** to see the last declaration time. Each transition from unchecked to checked contributes one observation with weight +1.8, even if multiple DOM events fire. The declaration is strong enough to start a score alone and fades like other observations. Leaving the box checked does not keep raising the score. Reset session clears it.
+
+For a local test, run `document.getElementById('bot-report').click()` once in the browser console on a fresh session. A report is voluntary and can be made by anyone. An agent can ignore the field or never see it. This cannot measure silent reads.
+
 ## Interpreting the result
 
 The score is a heuristic on a 0–100 scale. It has no statistical calibration. A score of 90% means strong automation signals under these rules. It does not mean that 9 out of 10 such sessions are agents.
@@ -19,7 +27,7 @@ The score is a heuristic on a 0–100 scale. It has no statistical calibration. 
 - Browser context is rescanned every two seconds for WebDriver, headless identifiers and known JavaScript bindings. These can persist through a handoff and cannot establish control alone.
 - Behavioral checks use pointer paths and gaps, click positions and durations, keyboard timing, bulk text insertion, scroll patterns, event trust and form changes. Only qualifying observations count toward the estimate. The event counter includes neutral events.
 - The dashboard evaluates evidence every 250 ms. Each observation fades with age and intervening evidence. Observations expire after 24 seconds at most. Contributions are capped per family so one stream cannot indefinitely outweigh new input.
-- The signed sum of behavioral evidence and a limited environment adjustment passes through a logistic function. Fewer than two recent observations or insufficient signal strength yields a blank score. Mixed evidence can yield a numeric score with an uncertain verdict.
+- The signed sum of behavioral evidence and a limited environment adjustment passes through a logistic function. A score requires sufficient signal strength and either two recent observations or an explicit self-report. Mixed evidence can yield a numeric score with an uncertain verdict.
 - A score at or below 25% indicates likely human input. At or above 75%, sufficient positive behavioral evidence indicates likely automation. A change between these verdicts creates a possible handoff entry, even across an uncertain period. The dashboard retains up to 100 changes and 15 minutes of chart data.
 
 See [the detector](src/detector.js) for the precise weights and thresholds.
